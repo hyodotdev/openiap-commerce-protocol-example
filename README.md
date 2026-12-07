@@ -1,7 +1,7 @@
 # OpenIAP Commerce Protocol example
 
 A runnable purchase-to-access backend, built and reviewed with AI in seven
-milestones. Follow a purchase through verification, ownership, access, and
+milestones. Follow a purchase through verification, ownership, access,
 signed event delivery, and account deletion. Inspect the actual HTTP responses and database changes.
 
 The backend uses the published **`openiap-commerce-protocol`** package. HTTP,
@@ -30,7 +30,8 @@ Modern Yarn uses the included `node_modules` linker.
 
 ![The completed local backend: expired access, delivered events, and inspectable responses](https://raw.githubusercontent.com/hyodotdev/openiap-commerce-protocol-example/main/docs/build/06-recover-reviewed-8/screen.png)
 
-The screenshot comes from an executed source checkpoint. See its
+The screenshot shows the earlier six-step checkpoint, before account deletion
+was added. See its
 [run report](https://github.com/hyodotdev/openiap-commerce-protocol-example/blob/main/docs/build/06-recover-reviewed-8/run.json)
 and the [complete build history](https://github.com/hyodotdev/openiap-commerce-protocol-example/blob/main/docs/build/README.md).
 
@@ -55,7 +56,7 @@ If port 5181 is occupied, run `COMMERCE_LAB_PORT=5183 npm start`.
 
 | Your role            | Start here                                                                                                        | What this example provides                                           |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| Paywall / experience | [Integration brief](INTEGRATE.md)                                                                                 | Host purchase/result boundaries; no paywall UI implementation        |
+| Paywall / experience | [Integration brief](INTEGRATE.md)                                                                                 | Host purchase/result adapter and a fixture UI to verify it            |
 | Commerce provider    | [AI build brief](BUILD.md)                                                                                        | Fixture verifier, ownership/access rules, REST, SQLite, and delivery |
 | Data / automation    | [Event receiver guide](https://github.com/hyodotdev/openiap-commerce-protocol-example/blob/main/docs/receiver.md) | A ready signed-event receiver with a durable inbox                   |
 | Integrated platform  | [Integration brief](INTEGRATE.md)                                                                                 | How the roles compose without splitting account authority            |
@@ -67,6 +68,37 @@ access and erasure. Amazon/Horizon cases include negative rechecks and outages.
 It does not perform a mobile purchase or authenticate store evidence. The
 current client `verifyPurchaseWithProvider` helper uses IAPKit's own API; other
 providers connect through the app's authenticated backend.
+
+## Verify the paywall connection
+
+```sh
+npm run demo:experience
+```
+
+Open **http://127.0.0.1:5184**. Choose a simulated store result, then click
+**Buy Premium**. This screen exercises the host adapter, app backend, purchase
+provider, and event receiver together:
+
+| Try | Expected result |
+| --- | --- |
+| Pending, canceled, or failed | Premium stays locked; no backend fulfillment or purchase finish |
+| Backend denies access | Failed result; Premium stays locked; no purchase finish |
+| Successful purchase | Backend grants Premium, then the host finishes the purchase |
+| Cancel renewal | Premium stays available; cancellation reaches the receiver |
+| Redeliver / reopen inbox | The same two events remain; no duplicate is saved |
+| Expire paid period | Premium locks; expiry and access-revoked events arrive |
+
+The screen shows the actual HTTP response and local service addresses. It uses
+[`composition/purchase-flow.mjs`](composition/purchase-flow.mjs), the same adapter
+used by the automated checks. Run `npm test` to verify these expectations.
+
+Use this example as a checkable reference when AI implements the connection in
+**your project**. Passing its tests does not test your app: ask AI to run equivalent
+checks against your own code and report the commands and results.
+
+The store callback and Alice's session are fixtures; HTTP, SQLite, and event
+signatures run locally. Restart the command for empty storage. To change ports,
+use `COMMERCE_EXPERIENCE_PORT=5185 npm run demo:experience`.
 
 ## Receive events
 
@@ -86,9 +118,21 @@ expected results. Event ingestion does not calculate revenue or grant access.
 
 ## Build with AI, then check the result
 
+The example supplies working code and observable results for the protocol's
+purchase and access rules. AI can adapt that code to your stack; replaying the
+checks helps you assess the result. Store validation, authentication, and
+production operations still need your chosen integrations.
+
 Give [BUILD.md](BUILD.md) to your AI for a backend, or [INTEGRATE.md](INTEGRATE.md)
 for an existing product. Ask it to implement one milestone, run it, inspect the
 screen and responses, fix a failure, and repeat that same check.
+
+The [OpenIAP CLI](https://github.com/hyodotdev/openiap/tree/main/packages/cli)
+is optional. In an existing product directory, `npx @hyodotdev/openiap init
+--role commerce` prints a starting brief; it does not download this example,
+generate a backend, or invoke an AI. If you already have the briefs above, use
+them directly. `doctor --json` checks supported mobile app configuration; it
+does not run this example's tests or certify a Commerce Protocol provider.
 
 The [build record](https://github.com/hyodotdev/openiap-commerce-protocol-example/blob/main/docs/build/README.md)
 contains independent source archives, patches, screenshots, and execution

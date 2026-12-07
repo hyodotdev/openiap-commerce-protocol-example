@@ -1,5 +1,11 @@
 # Compose services and inspect the boundary
 
+To inspect the paywall connection in a browser, run `npm run demo:experience`
+and open `http://127.0.0.1:5184`. Choose each fixture purchase result, then inspect
+access and signed events. The [verification table](../README.md#verify-the-paywall-connection)
+lists the expected results. The screen reuses the host adapter and app backend
+below; it is a verification aid for implementations in your own project.
+
 Run the same app-backend client against two separately implemented fixture
 providers, and send both providers' events to the same receiver implementation.
 Only connection configuration changes. The runner records the results and source

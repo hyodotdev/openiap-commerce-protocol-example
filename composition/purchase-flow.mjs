@@ -10,6 +10,11 @@ export function createPurchaseFlow({ purchase, fulfill, finish }) {
         return { status: result.status };
       if (result.status !== "purchased") throw new Error("Purchase failed");
       const access = await fulfill(result.evidence, productId);
+      if (
+        !Array.isArray(access?.productIds) ||
+        !access.productIds.includes(productId)
+      )
+        throw new Error("Backend did not grant the selected product");
       try {
         await finish(result);
       } catch {
