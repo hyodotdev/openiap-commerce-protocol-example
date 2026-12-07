@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Paywall connection · Commerce Protocol example</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font:
+          16px/1.6 system-ui,
+          sans-serif;
+        background: #101411;
+        color: #edf3e9;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        max-width: 1060px;
+        margin: auto;
+        padding: 32px 20px;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0 0 14px;
+      }
+      h1 {
+        font-size: clamp(28px, 5vw, 44px);
+        line-height: 1.2;
+      }
+      h2 {
+        font-size: 20px;
+      }
+      a {
+        color: #bfdaa0;
+      }
+      header {
+        margin-bottom: 28px;
+      }
+      .muted {
+        color: #afbbad;
+      }
+      .eyebrow {
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        font-size: 12px;
+        color: #bfdaa0;
+      }
+      main {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+      .card {
+        padding: 24px;
+        border: 1px solid #384735;
+        background: #19221a;
+        border-radius: 18px;
+        min-width: 0;
+      }
+      label {
+        display: block;
+        margin: 16px 0 6px;
+      }
+      select,
+      button {
+        font: inherit;
+        border-radius: 8px;
+        padding: 10px 14px;
+        border: 1px solid #708367;
+      }
+      select {
+        width: 100%;
+        background: #101411;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+        background: #bfdaa0;
+        color: #16200f;
+        font-weight: 600;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      button:focus-visible,
+      select:focus-visible {
+        outline: 3px solid #edf3e9;
+        outline-offset: 3px;
+      }
+      #buy {
+        width: 100%;
+        margin-top: 16px;
+      }
+      #status {
+        font-size: 28px;
+        font-weight: 600;
+        color: #cceca8;
+        margin-top: 16px;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .actions button {
+        font-size: 14px;
+        background: #293727;
+        color: #edf3e9;
+      }
+      .wide {
+        grid-column: 1/-1;
+      }
+      .metric {
+        font-size: 32px;
+        font-weight: 600;
+      }
+      .state {
+        display: flex;
+        gap: 24px;
+        flex-wrap: wrap;
+      }
+      pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font:
+          13px/1.6 ui-monospace,
+          monospace;
+        background: #101411;
+        padding: 16px;
+        border-radius: 8px;
+        max-height: 330px;
+        overflow: auto;
+      }
+      ol {
+        padding-left: 22px;
+      }
+      .connection {
+        font:
+          13px/1.6 ui-monospace,
+          monospace;
+        overflow-wrap: anywhere;
+      }
+      details {
+        margin-top: 16px;
+      }
+      summary {
+        cursor: pointer;
+      }
+      #events {
+        margin-top: 18px;
+      }
+      .event {
+        padding: 10px 0;
+        border-top: 1px solid #384735;
+        overflow-wrap: anywhere;
+      }
+      footer {
+        margin-top: 24px;
+      }
+      @media (max-width: 650px) {
+        main {
+          grid-template-columns: 1fr;
+        }
+        .card {
+          padding: 18px;
+        }
+        body {
+          padding: 24px 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <p class="eyebrow">OpenIAP · runnable experience example</p>
+      <h1>Keep the paywall. Connect the purchase.</h1>
+      <p class="muted">
+        Try a store outcome, then see what the app and backend actually do.
+      </p>
+      <p class="muted">
+        Local simulation: fictional purchases and Alice’s session. HTTP
+        requests, storage, and event signatures run for real.
+      </p>
+    </header>
+    <main>
+      <section class="card" aria-labelledby="paywall-title">
+        <p class="eyebrow">1 · Your paywall</p>
+        <h2 id="paywall-title">Monthly Premium</h2>
+        <p>
+          Signed in as <strong>Alice</strong> · <code>premium.monthly</code>
+        </p>
+        <p class="muted">
+          Your layout and experiment stay here. The button calls the host app’s
+          purchase function.
+        </p>
+        <label for="outcome">Simulated store / backend outcome</label
+        ><select id="outcome">
+          <option value="pending">Pending purchase</option>
+          <option value="canceled">Customer cancels</option>
+          <option value="failed">Store fails</option>
+          <option value="denied">
+            Purchase received, backend denies access
+          </option>
+          <option value="purchased">Purchase succeeds</option></select
+        ><button id="buy">Buy Premium</button>
+        <div aria-live="polite">
+          <p id="status">Ready to try</p>
+          <p id="meaning" class="muted">
+            Choose an outcome and click Buy Premium.
+          </p>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="result-title">
+        <p class="eyebrow">2 · What happened</p>
+        <h2 id="result-title">The host app’s callback</h2>
+        <ol id="trace">
+          <li>No callback yet.</li>
+        </ol>
+        <div class="state">
+          <div>
+            Backend access
+            <div id="access" class="metric">Locked</div>
+          </div>
+          <div>
+            Finish calls
+            <div id="finishes" class="metric">0</div>
+          </div>
+        </div>
+        <p class="muted">
+          Finish calls count this page’s simulated store callback. Access is
+          read from the running backend.
+        </p>
+        <details>
+          <summary>Actual request and response</summary>
+          <pre id="response">No request yet.</pre>
+        </details>
+      </section>
+      <section class="card wide" aria-labelledby="events-title">
+        <p class="eyebrow">3 · Your analytics / automation service</p>
+        <h2 id="events-title">Receive subscription changes</h2>
+        <p class="muted">
+          After a successful purchase, cancel renewal. Premium stays open, and a
+          signed cancellation arrives here.
+        </p>
+        <div class="actions">
+          <button data-action="cancel" disabled>Cancel renewal</button
+          ><button data-action="redeliver" disabled>Redeliver last event</button
+          ><button data-action="reopen">Reopen inbox</button
+          ><button data-action="expire" disabled>Expire paid period</button>
+        </div>
+        <p id="delivery" aria-live="polite"></p>
+        <div id="events">No events saved.</div>
+        <details>
+          <summary>Actual delivery response</summary>
+          <pre id="delivery-response">No delivery yet.</pre>
+        </details>
+      </section>
+      <section class="card wide">
+        <h2>Where the requests go</h2>
+        <div id="connections" class="connection"></div>
+        <details>
+          <summary>What this implementation adds</summary>
+          <p>
+            The page imports <code>composition/purchase-flow.mjs</code>. Its
+            purchase callback is simulated; fulfillment calls the authenticated
+            app backend over HTTP. That backend verifies, binds, and reads
+            access from the example provider. Store finish runs only after the
+            selected product is confirmed.
+          </p>
+          <p>
+            The lifecycle controls and denied response are demo fixtures, not
+            Commerce Protocol operations. Replace the fixture purchase/session
+            callbacks with your SDK and login before shipping. This example does
+            not connect a commercial paywall, compute revenue, or make a real
+            payment.
+          </p>
+        </details>
+      </section>
+    </main>
+    <footer class="muted">
+      Restart <code>npm run demo:experience</code> for fresh data.
+      <a
+        href="https://openiap.dev/docs/guides/ai-assistants#commerce-ai-request"
+        >Back to the AI instructions</a
+      >
+    </footer>
+    <script type="module">
+      import { createPurchaseFlow } from "/purchase-flow.mjs";
+      const $ = (id) => document.getElementById(id);
+      let state,
+        mode,
+        finishes = 0,
+        trace = [];
+      const note = (text) => {
+        trace.push(text);
+        $("trace").replaceChildren(
+          ...trace.map((value) => {
+            const li = document.createElement("li");
+            li.textContent = value;
+            return li;
+          }),
+        );
+      };
+      async function request(path, body) {
+        const method = body === undefined ? "GET" : "POST";
+        const response = await fetch(path, {
+          method,
+          headers: { "content-type": "application/json" },
+          ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+        });
+        const text = await response.text();
+        let result;
+        try {
+          result = JSON.parse(text);
+        } catch {
+          result = text;
+        }
+        $("response").textContent = JSON.stringify(
+          {
+            method,
+            url: new URL(path, location.href).href,
+            input: body,
+            httpStatus: response.status,
+            response: result,
+          },
+          null,
+          2,
+        );
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return result;
+      }
+      async function refresh() {
+        const [next, access] = await Promise.all([
+          fetch("/demo/state").then((r) => r.json()),
+          fetch("/app/access").then((r) => {
+            if (!r.ok) throw new Error("Access read failed");
+            return r.json();
+          }),
+        ]);
+        state = next;
+        $("access").textContent = access.productIds.includes(
+          state.fixture.productId,
+        )
+          ? "Premium open"
+          : "Locked";
+        $("finishes").textContent = String(finishes);
+        for (const button of document.querySelectorAll(
+          '[data-action]:not([data-action="reopen"])',
+        ))
+          button.disabled = !state.purchases.some(
+            (row) => row.userId === state.fixture.userId,
+          );
+        $("events").replaceChildren(
+          ...state.events.map((event) => {
+            const div = document.createElement("div");
+            div.className = "event";
+            div.textContent = `${event.eventType} · ${event.userId} · ${event.eventId}`;
+            return div;
+          }),
+        );
+        if (!state.events.length) $("events").textContent = "No events saved.";
+        $("connections").textContent =
+          `Paywall → ${location.origin}/app/purchase\nApp backend → ${state.connections.app}\nCommerce provider → ${state.connections.provider}/commerce/v1/…\nSigned events → ${state.connections.receiver}`;
+        $("connections").style.whiteSpace = "pre-wrap";
+      }
+      const select = createPurchaseFlow({
+        purchase: async (productId) => {
+          note(`Host purchase callback: ${productId}`);
+          if (["pending", "canceled", "failed"].includes(mode))
+            return { status: mode };
+          return {
+            status: "purchased",
+            evidence: {
+              store: state.fixture.store,
+              evidence: state.fixture.evidence,
+            },
+          };
+        },
+        fulfill: async (evidence) => {
+          const path =
+            mode === "denied" ? "/demo/denied-purchase" : "/app/purchase";
+          note(`Backend fulfillment: POST ${path}`);
+          return request(path, evidence);
+        },
+        finish: async () => {
+          finishes++;
+          note("Store finish callback (simulated)");
+        },
+      });
+      const meanings = {
+        pending: "Waiting for the store. No fulfillment or finish call.",
+        canceled: "The customer canceled. No fulfillment or finish call.",
+        failed: "The purchase was not fulfilled. No finish call.",
+        fulfilled:
+          "The backend confirmed Premium. The host finished the purchase.",
+        "finish-pending":
+          "Premium was confirmed; the store finish must be retried.",
+      };
+      $("buy").onclick = async () => {
+        mode = $("outcome").value;
+        trace = [];
+        $("buy").disabled = true;
+        $("status").textContent = "Working…";
+        $("response").textContent = "No backend request for this attempt.";
+        try {
+          const result = await select(state.fixture.productId);
+          $("status").textContent = result.status;
+          $("meaning").textContent = meanings[result.status] ?? result.status;
+          await refresh();
+        } catch (error) {
+          $("status").textContent = "failed";
+          $("meaning").textContent = error.message;
+        } finally {
+          $("buy").disabled = false;
+        }
+      };
+      for (const button of document.querySelectorAll("[data-action]"))
+        button.onclick = async () => {
+          for (const b of document.querySelectorAll("[data-action]"))
+            b.disabled = true;
+          try {
+            const result = await request("/demo/" + button.dataset.action, {});
+            await refresh();
+            const outcome = result.duplicate
+              ? "Duplicate ignored"
+              : result.savedEvents !== undefined
+                ? "Inbox reopened"
+                : "Delivery completed";
+            $("delivery").textContent =
+              `${state.events.length} events saved · ${outcome}`;
+            $("delivery-response").textContent = JSON.stringify(
+              result,
+              null,
+              2,
+            );
+          } catch (error) {
+            $("delivery").textContent = error.message;
+          } finally {
+            document.querySelector('[data-action="reopen"]').disabled = false;
+          }
+        };
+      $("buy").disabled = true;
+      try {
+        await refresh();
+        $("buy").disabled = false;
+      } catch (error) {
+        $("status").textContent = "Server unavailable";
+        $("meaning").textContent = error.message;
+      }
+    </script>
+  </body>
+</html>

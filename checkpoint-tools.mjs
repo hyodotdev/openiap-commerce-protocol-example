@@ -47,6 +47,10 @@ export const SOURCE_FILES = [
   "composition/export.mjs",
   "composition/memory-provider.mjs",
   "composition/purchase-flow.mjs",
+  "composition/purchase-flow.test.mjs",
+  "composition/experience.mjs",
+  "composition/experience.html",
+  "composition/experience.test.mjs",
   "composition/run.mjs",
 
   "capture.mjs",
