@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { rmSync } from "node:fs";
 import { randomUUID } from "node:crypto";
-import { WEBHOOK } from "openiap-commerce-protocol";
+import { WEBHOOK } from "@hyodotdev/openiap-commerce-protocol";
 import { startLab } from "../server.mjs";
 import { FIXTURE, CREDENTIALS } from "../provider.mjs";
 import { startConsumer } from "../consumer.mjs";
